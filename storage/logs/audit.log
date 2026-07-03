@@ -10,3 +10,6 @@
 2026-05-30 18:31:20 | user:1 | event_categories.delete | record:event_categories/5 | ip:- | ua:-
 2026-06-22 08:26:27 | user:1 | auth.login | record:user/1 | ip:127.0.0.1 | ua:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
 2026-06-22 08:30:39 | user:1 | auth.login | record:user/1 | ip:127.0.0.1 | ua:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
+2026-07-02 16:28:51 | user:1 | auth.login | record:user/1 | ip:127.0.0.1 | ua:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
+2026-07-02 16:49:17 | user:1 | events.event.created | record:events/1 | ip:127.0.0.1 | ua:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36
+2026-07-03 09:40:26 | user:1 | auth.login | record:user/1 | ip:127.0.0.1 | ua:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36

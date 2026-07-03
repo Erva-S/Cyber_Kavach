@@ -19,7 +19,76 @@ class EventsController
         $this->auth = new Auth();
         $this->db = Database::getConnection();
     }
+    public function index(Request $request): void
+    {
+        if (!$this->auth->check()) {
+            Response::redirect('/login');
+        }
 
+        $stmt = $this->db->query("
+            SELECT id, ulid, title, event_start, status, max_attendees 
+            FROM events 
+            ORDER BY created_at DESC
+        ");
+        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        View::render('events/index', [
+            'title' => 'Event Management — CyberKavach',
+            'events' => $events
+        ]);
+    }
+    // 3. Show a Single Event Dashboard
+    public function show(Request $request, string $ulid): void
+    {
+        if (!$this->auth->check()) {
+            Response::redirect('/login');
+        }
+
+        // Fetch the specific event using the secure ULID
+        $stmt = $this->db->prepare("SELECT * FROM events WHERE ulid = :ulid LIMIT 1");
+        $stmt->execute([':ulid' => $ulid]);
+        $event = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$event) {
+            // If someone types a fake URL, send them back to the list
+            Response::redirect('/events');
+        }
+
+        // Generate the full public registration link (Module 3.3 requirement)
+        $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://';
+        $domain = $_SERVER['HTTP_HOST'];
+        $publicLink = $protocol . $domain . '/register/event/' . $event['ulid'];
+
+        View::render('events/show', [
+            'title' => $event['title'] . ' — CyberKavach',
+            'event' => $event,
+            'publicLink' => $publicLink
+        ]);
+    }
+
+    // 4. Approve and Publish an Event
+    public function publish(Request $request, string $ulid): void
+    {
+        if (!$this->auth->check()) {
+            Response::redirect('/login');
+        }
+
+        // Update the event status to published and assign the publishing admin ID
+        $stmt = $this->db->prepare("
+            UPDATE events 
+            SET status = 'published',
+                updated_at = CURRENT_TIMESTAMP 
+            WHERE ulid = :ulid
+        ");
+
+        $stmt->execute([
+            ':ulid' => $ulid
+        ]);
+
+        // Refresh the page to show the updated status, metrics, and registration link
+        Response::redirect('/events/' . $ulid);
+    }
+    
     // 1. Show the HTML Form
     public function createForm(Request $request): void
     {
@@ -159,4 +228,27 @@ class EventsController
         $base = sprintf('%0.0f', $time * 1000) . $rand;
         return substr($base, 0, 26);
     }
-}
+// 5. Public Registration Landing Page
+    public function publicRegistrationPage(Request $request, string $ulid): void
+    {
+        // Fetch the event ONLY if it is published
+        $stmt = $this->db->prepare("
+            SELECT * FROM events 
+            WHERE ulid = :ulid AND status = 'published' 
+            LIMIT 1
+        ");
+        
+        $stmt->execute([':ulid' => $ulid]);
+        $event = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // If the event doesn't exist, or is still a draft/pending, kick them out
+        if (!$event) {
+            die("Error 404: Event not found or not yet open for registration.");
+        }
+
+        View::render('events/public', [
+            'title' => 'Register: ' . $event['title'] . ' — CyberKavach',
+            'event' => $event
+        ]);
+    }
+    }

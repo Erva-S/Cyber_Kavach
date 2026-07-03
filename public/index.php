@@ -30,7 +30,7 @@ $router->add('GET', '/', function () {
 
 $router->add('GET', '/events', function (Request $req) {
     $controller = new \CyberKavach\Modules\Events\EventsController();
-    $controller->listPage($req);
+    $controller->index($req); 
 });
 
 // Admin: categories
@@ -87,6 +87,19 @@ $router->add('GET', '/events/{ulid}', function (Request $req, $ulid) {
     $controller->show($req, (string)$ulid);
 });
 
+// Public Event Registration Page
+$router->add('GET', '/register/event/{ulid}', function (Request $req, $ulid) {
+    $controller = new \CyberKavach\Modules\Events\EventsController();
+    $controller->publicRegistrationPage($req, (string)$ulid);
+});
+
+$router->add('POST', '/events/{ulid}/publish', function (Request $req, $ulid) {
+    $controller = new \CyberKavach\Modules\Events\EventsController();
+    return CSRFMiddleware::handle($req, function (Request $r) use ($controller, $ulid) {
+        $controller->publish($r, (string)$ulid);
+    });
+});
+    
 $router->add('GET', '/login', function (Request $req) {
     $controller = new \CyberKavach\Modules\Auth\AuthController();
     $controller->loginPage($req);
@@ -218,5 +231,7 @@ $router->add('POST', '/api/categories/{id}/delete', function (Request $req, $id)
         $controller->apiDelete($r, $id);
     });
 });
+
+
 
 $router->dispatch($request);
