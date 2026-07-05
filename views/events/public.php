@@ -56,7 +56,7 @@
         <p style="color: #ccc; margin-bottom: 1.5rem; font-size: 0.9rem;">Registration closes on <?= date('M j, Y', strtotime($event['event_start'] . ' -1 day')) ?>.</p>
         
         <form action="/register/event/<?= $event['ulid'] ?>/submit" method="POST">
-            <?= \CyberKavach\Core\View::csrfInput() ?? '' ?>
+            <input type="hidden" name="_csrf" value="<?= \CyberKavach\Middleware\CSRFMiddleware::getToken() ?>">
             <button type="submit" class="button button-primary" style="width: 100%; max-width: 300px; font-size: 1.1rem; padding: 0.75rem;">
                 Register Now
             </button>

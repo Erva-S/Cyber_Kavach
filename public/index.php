@@ -93,6 +93,14 @@ $router->add('GET', '/register/event/{ulid}', function (Request $req, $ulid) {
     $controller->publicRegistrationPage($req, (string)$ulid);
 });
 
+// Handle the actual registration form submission
+$router->add('POST', '/register/event/{ulid}/submit', function (Request $req, $ulid) {
+    $controller = new \CyberKavach\Modules\Events\EventsController();
+    return CSRFMiddleware::handle($req, function (Request $r) use ($controller, $ulid) {
+        $controller->submitRegistration($r, (string)$ulid);
+    });
+});
+
 $router->add('POST', '/events/{ulid}/publish', function (Request $req, $ulid) {
     $controller = new \CyberKavach\Modules\Events\EventsController();
     return CSRFMiddleware::handle($req, function (Request $r) use ($controller, $ulid) {

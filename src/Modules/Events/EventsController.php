@@ -251,4 +251,55 @@ class EventsController
             'event' => $event
         ]);
     }
+    // 6. Process the Student Registration
+    public function submitRegistration(Request $request, string $ulid): void
+    {
+        // 1. Kick out anyone who isn't logged in
+        if (!$this->auth->check()) {
+            Response::redirect('/login');
+        }
+
+        // Get the current logged-in user's ID
+        $user = $this->auth->user();
+        $userId = $user['id'];
+
+        // 2. Fetch the actual database ID of the published event
+        $stmt = $this->db->prepare("SELECT id, title FROM events WHERE ulid = :ulid AND status = 'published' LIMIT 1");
+        $stmt->execute([':ulid' => $ulid]);
+        $event = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$event) {
+            die("Error: Event not found or registration is closed.");
+        }
+
+        // 3. Prevent Duplicate Registrations
+        $checkStmt = $this->db->prepare("SELECT id FROM registrations WHERE event_id = :event_id AND user_id = :user_id");
+        $checkStmt->execute([':event_id' => $event['id'], ':user_id' => $userId]);
+        
+        if ($checkStmt->fetch()) {
+            // In a real app, we'd use nice Flash messages, but we'll use a simple die() for testing
+            die("You are already registered for " . htmlspecialchars($event['title']) . "!");
+        }
+
+        // 4. Secure the spot! Insert into the database
+        $insertStmt = $this->db->prepare("
+            INSERT INTO registrations (event_id, user_id, status) 
+            VALUES (:event_id, :user_id, 'registered')
+        ");
+        
+        $insertStmt->execute([
+            ':event_id' => $event['id'],
+            ':user_id' => $userId
+        ]);
+
+        // 5. Send them to a success screen (or back to the dashboard)
+        echo "<div style='background: #111; color: #10b981; padding: 3rem; text-align: center; font-family: sans-serif;'>
+                <h1>🎉 Registration Successful!</h1>
+                <p>You have successfully registered for <strong>" . htmlspecialchars($event['title']) . "</strong>.</p>
+                <br>
+                <a href='/dashboard' style='color: #60a5fa; text-decoration: none;'>Return to Dashboard</a>
+              </div>";
+        exit;
+    }
+
     }
